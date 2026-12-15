@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CourseController extends Controller
@@ -13,9 +15,13 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('courses.index', ['courses' => Course::all()]);
+        $courses = $request->user()->role === 'admin'
+            ? Course::latest()->get()
+            : $request->user()->courses()->latest()->get();
+
+        return view('courses.index', compact('courses'));
     }
 
     /**
@@ -31,7 +37,7 @@ class CourseController extends Controller
      */
     public function store(StoreCourseRequest $request): RedirectResponse
     {
-        Course::create($request->validated());
+        $request->user()->courses()->create($request->validated());
 
         return redirect()->route('courses.index')->with('success', 'Course created successfully!');
     }
@@ -41,6 +47,8 @@ class CourseController extends Controller
      */
     public function show(Course $course): View
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.show', compact('course'));
     }
 
@@ -49,6 +57,8 @@ class CourseController extends Controller
      */
     public function edit(Course $course): View
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.edit', compact('course'));
     }
 
@@ -57,6 +67,7 @@ class CourseController extends Controller
      */
     public function update(UpdateCourseRequest $request, Course $course): RedirectResponse
     {
+        Gate::authorize('manage-course', $course);
         $course->update($request->validated());
 
         return redirect()->route('courses.show', $course)->with('success', 'Course updated successfully!');
@@ -67,6 +78,7 @@ class CourseController extends Controller
      */
     public function destroy(Course $course): RedirectResponse
     {
+        Gate::authorize('manage-course', $course);
         $course->delete();
 
         return redirect()->route('courses.index')->with('success', 'Course deleted successfully!');
