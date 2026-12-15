@@ -1,7 +1,8 @@
-<!DOCTYPE html>
-<html><head><title>Edit Student</title></head><body>
+@extends('layouts.app')
+@section('title', 'Edit Student')
+@section('content')
 <h1>Edit Student</h1>
-@if($errors->any())<ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
+@include('partials.errors')
 <form action="{{ route('students.update', $student) }}" method="POST">
     @csrf @method('PUT')
     <p><label>Name <input name="name" value="{{ old('name', $student->name) }}" required></label></p>
@@ -12,4 +13,4 @@
     <button>Update Student</button>
 </form>
 <a href="{{ route('students.index') }}">Back</a>
-</body></html>
+@endsection

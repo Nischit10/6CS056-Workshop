@@ -1,9 +1,7 @@
-<!DOCTYPE html>
-<html>
-<head><title>Students</title></head>
-<body>
+@extends('layouts.app')
+@section('title', 'Students')
+@section('content')
 <h1>Students</h1>
-@if(session('success'))<p>{{ session('success') }}</p>@endif
 <a href="{{ route('students.create') }}">Create Student</a>
 <table border="1" cellpadding="8">
     <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
@@ -26,5 +24,4 @@
     @endforelse
     </tbody>
 </table>
-</body>
-</html>
+@endsection

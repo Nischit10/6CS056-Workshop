@@ -1,7 +1,8 @@
-<!DOCTYPE html>
-<html><head><title>Create Course</title></head><body>
+@extends('layouts.app')
+@section('title', 'Create Course')
+@section('content')
 <h1>Create Course</h1>
-@if($errors->any())<ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
+@include('partials.errors')
 <form action="{{ route('courses.store') }}" method="POST">
 @csrf
 <p><label>Name <input name="name" value="{{ old('name') }}" required></label></p>
@@ -12,4 +13,4 @@
 <p><label><input type="checkbox" name="is_active" value="1" checked> Active</label></p>
 <button>Create Course</button>
 </form><a href="{{ route('courses.index') }}">Back</a>
-</body></html>
+@endsection

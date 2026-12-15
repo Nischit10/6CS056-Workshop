@@ -1,7 +1,8 @@
-<!DOCTYPE html>
-<html><head><title>Create Student</title></head><body>
+@extends('layouts.app')
+@section('title', 'Create Student')
+@section('content')
 <h1>Create Student</h1>
-@if($errors->any())<ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
+@include('partials.errors')
 <form action="{{ route('students.store') }}" method="POST">
     @csrf
     <p><label>Name <input name="name" value="{{ old('name') }}" required></label></p>
@@ -12,4 +13,4 @@
     <button>Create Student</button>
 </form>
 <a href="{{ route('students.index') }}">Back</a>
-</body></html>
+@endsection

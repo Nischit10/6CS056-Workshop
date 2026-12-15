@@ -1,5 +1,6 @@
-<!DOCTYPE html>
-<html><head><title>Course Details</title></head><body>
+@extends('layouts.app')
+@section('title', 'Course Details')
+@section('content')
 <h1>Course Details</h1>
 <p><strong>ID:</strong> {{ $course->id }}</p>
 <p><strong>Name:</strong> {{ $course->name }}</p>
@@ -10,4 +11,4 @@
 <p><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
 <a href="{{ route('courses.edit', $course) }}">Edit</a>
 <a href="{{ route('courses.index') }}">Back</a>
-</body></html>
+@endsection
