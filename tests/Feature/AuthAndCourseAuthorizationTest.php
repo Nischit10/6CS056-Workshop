@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -69,5 +70,64 @@ class AuthAndCourseAuthorizationTest extends TestCase
             'name' => 'Owned Course',
             'user_id' => $user->id,
         ]);
+    }
+
+    public function test_course_search_preserves_owner_isolation(): void
+    {
+        $owner = User::factory()->create(['role' => 'user']);
+        $other = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $owner->courses()->create([
+            'name' => 'Laravel Basics',
+            'description' => 'Description',
+            'duration' => 4,
+            'fee' => 1000,
+            'difficulty' => 'Easy',
+            'is_active' => true,
+        ]);
+        $other->courses()->create([
+            'name' => 'Laravel Advanced',
+            'description' => 'Description',
+            'duration' => 8,
+            'fee' => 1500,
+            'difficulty' => 'Hard',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('courses.search', ['search' => 'Laravel']))
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonFragment(['name' => 'Laravel Basics']);
+
+        $this->actingAs($admin)
+            ->get(route('courses.search', ['search' => 'Laravel']))
+            ->assertOk()
+            ->assertJsonCount(2);
+    }
+
+    public function test_student_data_searches_and_paginates(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        for ($index = 1; $index <= 12; $index++) {
+            Student::create([
+                'name' => "Student {$index}",
+                'email' => "student{$index}@example.com",
+                'phone' => "070000{$index}",
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get(route('students.data', ['page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(10, 'students')
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 2);
+
+        $this->actingAs($user)
+            ->get(route('students.data', ['search' => 'Student 12', 'page' => 1]))
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonFragment(['name' => 'Student 12']);
     }
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -15,7 +17,36 @@ class StudentController extends Controller
      */
     public function index(): View
     {
-        return view('students.index', ['students' => Student::all()]);
+        return view('students.index');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $pageSize = 10;
+        $requestedPage = max(1, (int) $request->query('page', 1));
+
+        $query = Student::query();
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        $total = $query->count();
+        $lastPage = max(1, (int) ceil($total / $pageSize));
+        $currentPage = min($requestedPage, $lastPage);
+        $students = $query->skip(($currentPage - 1) * $pageSize)
+            ->take($pageSize)
+            ->get();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
+        ]);
     }
 
     /**
